@@ -1,0 +1,3 @@
+.\gradlew.bat bootRun
+
+http://localhost:7320/index.html

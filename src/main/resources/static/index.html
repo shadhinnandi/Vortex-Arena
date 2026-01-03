@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vortex Arena</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Audio System -->
+    <audio id="theme-music" loop>
+        <source src="theme_music.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- Game Sound Effects -->
+    <audio id="sound-gunfire" preload="auto">
+        <source src="gunfire.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-hit" preload="auto">
+        <source src="hit.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-death" preload="auto">
+        <source src="death.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-heal" preload="auto">
+        <source src="heal.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="screen active">
+        <div class="loading-bar">
+            <div class="loading-fill" id="splash-loading"></div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div class="panel">
+            <h1>Vortex Arena</h1>
+            <p class="tagline">Stay low, gear up, push in.</p>
+            <input type="text" id="username-input" placeholder="Username" autocomplete="off">
+            <input type="password" id="password-input" placeholder="Password" autocomplete="off">
+            <div class="login-actions">
+                <button id="login-btn" class="primary-btn">LOGIN</button>
+                <button id="register-btn" class="secondary-btn">REGISTER</button>
+            </div>
+            <div class="error-msg" id="login-error"></div>
+        </div>
+    </div>
+
+    <!-- Lobby Screen -->
+    <div id="lobby-screen" class="screen">
+        <div class="lobby-container">
+            <div class="lobby-header">
+                <h1>LOBBY</h1>
+                <div class="player-info">
+                    <span id="lobby-username"></span>
+                    <span>Kills: <span id="lobby-kills">0</span></span>
+                    <span>High Score: <span id="lobby-score">0</span></span>
+                </div>
+            </div>
+            
+            <div class="lobby-content">
+                <div class="lobby-left">
+                    <button id="start-game-btn" class="primary-btn">START GAME</button>
+                    <button id="switch-guns-btn" class="secondary-btn">SWITCH GUNS</button>
+                    <button id="change-dress-btn" class="secondary-btn">CHANGE DRESS</button>
+                    <button id="view-bag-btn" class="secondary-btn">INVENTORY</button>
+                    <button id="shortcuts-btn" class="secondary-btn">SHORTCUTS</button>
+                </div>
+                
+                <div class="lobby-right">
+                    <h3>SETTINGS</h3>
+                    <label>Sound Volume: <span id="volume-display">50</span>%</label>
+                    <input type="range" id="sound-slider" min="0" max="100" value="50">
+                    
+                    <label>Brightness: <span id="brightness-display">100</span>%</label>
+                    <input type="range" id="brightness-slider" min="50" max="150" value="100">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weapon Selection Modal -->
+    <div id="weapon-modal" class="modal">
+        <div class="modal-content">
+            <h2>SELECT WEAPONS</h2>
+            <div class="weapon-selection">
+                <div>
+                    <label>Primary Weapon:</label>
+                    <select id="primary-weapon">
+                        <option value="AKM">AKM (AR)</option>
+                        <option value="M416">M416 (AR)</option>
+                        <option value="UZI">UZI (SMG)</option>
+                        <option value="UMP">UMP (SMG)</option>
+                        <option value="Shotgun">Shotgun</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Secondary Weapon:</label>
+                    <select id="secondary-weapon">
+                        <option value="UZI">UZI (SMG)</option>
+                        <option value="AKM">AKM (AR)</option>
+                        <option value="M416">M416 (AR)</option>
+                        <option value="UMP">UMP (SMG)</option>
+                        <option value="Shotgun">Shotgun</option>
+                    </select>
+                </div>
+            </div>
+            <button id="save-weapons-btn" class="primary-btn">SAVE</button>
+            <button id="close-weapons-btn" class="secondary-btn">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Dress Selection Modal -->
+    <div id="dress-modal" class="modal">
+        <div class="modal-content">
+            <h2>SELECT OUTFIT</h2>
+            <div class="dress-selection">
+                <button class="dress-option" data-dress="Default">Default (Blue)</button>
+                <button class="dress-option" data-dress="Camo">Camo (Green)</button>
+                <button class="dress-option" data-dress="Urban">Urban (Gray)</button>
+            </div>
+            <button id="close-dress-btn" class="secondary-btn">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- Inventory Modal -->
+    <div id="inventory-modal" class="modal">
+        <div class="modal-content">
+            <h2>INVENTORY</h2>
+            <div class="inventory-grid">
+                <div>Helmet: Level <span id="inv-helmet">1</span></div>
+                <div>Vest: Level <span id="inv-vest">1</span></div>
+                <div>First Aid: <span id="inv-firstaid">0</span></div>
+                <div>Med Kit: <span id="inv-medkit">0</span></div>
+                <div>Boost: <span id="inv-boost">0</span></div>
+            </div>
+            <button id="close-inventory-btn" class="secondary-btn">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- Game HUD -->
+        <div id="game-hud">
+            <div class="hud-top">
+                <button id="pause-btn" class="hud-btn">PAUSE</button>
+                <div class="score-display">
+                    Score: <span id="current-score">0</span> | Kills: <span id="current-kills">0</span>
+                </div>
+            </div>
+
+            <div id="controls-card" class="hud-card">
+                <h4>Controls</h4>
+                <div class="controls-grid">
+                    <span>Move</span><span>Arrow Keys</span>
+                    <span>Shoot</span><span>Mouse Click</span>
+                    <span>Reload</span><span>R</span>
+                    <span>Swap Gun</span><span>Q</span>
+                    <span>Use Items</span><span>1 / 2 / 3</span>
+                    <span>Pause</span><span>ESC</span>
+                </div>
+            </div>
+            
+            <div class="hud-bottom">
+                <div class="health-section">
+                    <div class="health-label">HEALTH</div>
+                    <div class="health-bar-container">
+                        <div id="health-bar" class="health-bar"></div>
+                    </div>
+                    <div id="health-value">100</div>
+                </div>
+                
+                <div class="weapons-section">
+                    <div class="weapon-slot active" id="weapon-slot-1">
+                        <div class="weapon-name" id="weapon-name-1">AKM</div>
+                        <div class="weapon-ammo" id="weapon-ammo-1">30/90</div>
+                    </div>
+                    <div class="weapon-slot" id="weapon-slot-2">
+                        <div class="weapon-name" id="weapon-name-2">UZI</div>
+                        <div class="weapon-ammo" id="weapon-ammo-2">25/75</div>
+                    </div>
+                </div>
+                
+                <div class="items-section">
+                    <div class="item-count">
+                        <span>💊</span>
+                        <span id="hud-firstaid">0</span>
+                    </div>
+                    <div class="item-count">
+                        <span>🏥</span>
+                        <span id="hud-medkit">0</span>
+                    </div>
+                    <div class="item-count">
+                        <span>⚡</span>
+                        <span id="hud-boost">0</span>
+                    </div>
+                </div>
+                
+                <!-- Bag Icon -->
+                <button id="bag-btn" class="bag-btn" title="Open Bag (B)">🎒</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-menu" class="modal">
+        <div class="modal-content">
+            <h2>PAUSED</h2>
+            <button id="resume-btn" class="primary-btn">RESUME</button>
+            <label>Sound Volume: <span id="pause-volume-display">50</span>%</label>
+            <input type="range" id="pause-sound-slider" min="0" max="100" value="50">
+            <button id="quit-btn" class="secondary-btn">QUIT TO LOBBY</button>
+        </div>
+    </div>
+
+    <!-- Bag Modal (In-Game Inventory) -->
+    <div id="bag-modal" class="modal">
+        <div class="modal-content bag-content">
+            <h2>INVENTORY</h2>
+            <div class="bag-items">
+                <div class="bag-item" data-item="firstaid" title="Press 1 to use">
+                    <div class="item-icon">💊</div>
+                    <div class="item-name">First Aid Kit</div>
+                    <div class="item-desc">+40 HP</div>
+                    <div class="item-count" id="bag-firstaid-count">0</div>
+                    <button class="item-btn use-btn" data-item="firstaid">Use (1)</button>
+                </div>
+                <div class="bag-item" data-item="medkit" title="Press 2 to use">
+                    <div class="item-icon">🏥</div>
+                    <div class="item-name">Med Kit</div>
+                    <div class="item-desc">+100 HP</div>
+                    <div class="item-count" id="bag-medkit-count">0</div>
+                    <button class="item-btn use-btn" data-item="medkit">Use (2)</button>
+                </div>
+                <div class="bag-item" data-item="boost" title="Press 3 to use">
+                    <div class="item-icon">⚡</div>
+                    <div class="item-name">Painkiller</div>
+                    <div class="item-desc">+20 HP over time</div>
+                    <div class="item-count" id="bag-boost-count">0</div>
+                    <button class="item-btn use-btn" data-item="boost">Use (3)</button>
+                </div>
+            </div>
+            <button id="close-bag-btn" class="secondary-btn">CLOSE (B)</button>
+        </div>
+    </div>
+
+    <!-- Controls Help Screen -->
+    <div id="controls-help" class="modal">
+        <div class="modal-content controls-content">
+            <h2>KEYBOARD SHORTCUTS</h2>
+            <div class="controls-list">
+                <div class="control-row">
+                    <span class="control-key">Arrow Keys</span>
+                    <span class="control-desc">Move Around</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">Mouse Click</span>
+                    <span class="control-desc">Fire Weapon</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">R</span>
+                    <span class="control-desc">Reload Weapon</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">Q</span>
+                    <span class="control-desc">Switch Weapons</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">B</span>
+                    <span class="control-desc">Open/Close Bag</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">1</span>
+                    <span class="control-desc">Use First Aid Kit (+40 HP)</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">2</span>
+                    <span class="control-desc">Use Med Kit (+100 HP)</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">3</span>
+                    <span class="control-desc">Use Painkiller (+20 HP)</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-key">ESC</span>
+                    <span class="control-desc">Pause/Resume Game</span>
+                </div>
+            </div>
+            <button id="close-controls-btn" class="primary-btn">CLOSE</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
