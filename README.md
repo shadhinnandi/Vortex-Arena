@@ -1,6 +1,4 @@
-![1767446777582](image/README/1767446777582.png)![1767446788846](image/README/1767446788846.png)![1767446814107](image/README/1767446814107.png)![1767446819413](image/README/1767446819413.png)# Arena Shooter - 2D Top-Down Game
-
-A complete offline single-player 2D arena shooter game inspired by PUBG/COD Arena mode, built with Spring Boot and Vanilla JavaScript.
+![Vortex Arena Banner](src/main/resources/static/theme.png)
 
 ## Technology Stack
 
